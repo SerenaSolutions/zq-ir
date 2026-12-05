@@ -59,11 +59,13 @@ def test_spec_invalida_nao_executa():
         core.evaluate(spec(shots=10))
 
 
-def test_banda_encolhe_com_familia():
+def test_banda_cresce_com_familia():
     m1 = core.adaptive_margin(0.05, 2048, 1)
     m5 = core.adaptive_margin(0.05, 2048, 5)
-    assert m5 < m1
-    assert core.adaptive_margin(0.05, 2048, 10 ** 9) <= 0
+    # Bonferroni torna a banda mais larga quando a familia cresce.
+    assert m5 > m1
+    assert core.adaptive_margin(0.05, 2048, 10 ** 9) > m5 > m1
+    assert core.adaptive_margin(0.05, 2048, 10 ** 9) < 1.0
 
 
 def test_gate_de_memoria_bloqueia_veredito():

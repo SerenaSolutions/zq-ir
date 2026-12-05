@@ -51,12 +51,17 @@ def validate(spec: dict) -> dict:
 
 # ---------------------------------------------------------------- banda
 def adaptive_margin(epsilon: float, shots: int, family: int = 1) -> float:
-    """Banda Hoeffding; família > 1 encolhe a banda (Bonferroni, direção correta)."""
-    if family == 1:
-        return math.sqrt(math.log(2.0 / epsilon) / (2.0 * shots))
-    m_single = math.sqrt(math.log(2.0 / epsilon) / (2.0 * shots))
-    m_fam = math.sqrt(math.log(2.0 / (epsilon / family)) / (2.0 * shots))
-    return 2.0 * m_single - m_fam
+    """Banda de Hoeffding com correção de Bonferroni para family hipóteses.
+
+    Cada hipótese recebe epsilon/family, então a banda é
+    sqrt(ln(2*family/epsilon)/(2*shots)). A banda CRESCE com family, que é a
+    direção conservadora: mais hipóteses exigem intervalo mais largo.
+    """
+    if not 0 < epsilon < 1:
+        raise SpecError('"decision.epsilon" deve estar entre 0 e 1')
+    if shots <= 0 or family < 1:
+        raise SpecError("orcamento invalido: shots > 0 e family >= 1")
+    return math.sqrt(math.log(2.0 * family / epsilon) / (2.0 * shots))
 
 
 # ---------------------------------------------------------------- circuito
@@ -154,7 +159,9 @@ def run_circuits(circuits, shots, backend="simulator", seed=1701):
 # ---------------------------------------------------------------- vereditos
 def verdict_from_p0(p0, band, oracle, shots, epsilon, family):
     """Regra trivalente normativa do ZQ-IR v1."""
-    if band <= 0:
+    if family > shots or band <= 0:
+        # Com family > shots nao ha amostras para f hipoteses sob Bonferroni:
+        # a banda resultante nao sustenta decisao, entao recusa declarada.
         return "REFUSED", "FAMILY_EXCEEDS_SHOTS"
     if p0 >= 1 - band:
         return ("1" if oracle.get("value", 1) == 1 else "0"), None
