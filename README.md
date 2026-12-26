@@ -61,7 +61,7 @@ recomputável offline; com `pqcrypto` instalado, a camada ML-DSA-44 também é a
 - `0` evidência sustenta a negação
 - `REFUSED` com motivo rastreável: `BALANCED_ORACLE`, `INSIDE_NOISE_BAND`,
   `FAMILY_EXCEEDS_SHOTS`, `DEVICE_DECOHERED`, `NOISE_HAS_MEMORY`,
-  `INCONSISTENT_PARITY_ORACLE`
+  `INCONSISTENT_PARITY_ORACLE`, `BAND_TOO_WIDE`
 - Um oráculo `parity` com `bits` todos zero representa `s = 0` e, portanto,
   a função constante `f(x) = 0`; seu veredito é `0`, não `1`.
 
@@ -87,7 +87,7 @@ Abra a pasta no VS Code e use `Terminal → Run Task` (`Ctrl+Shift+B`). As tasks
 
 ```console
 $ PYTHONPATH=. python3 -m pytest tests/ -q
-16 passed
+19 passed
 ```
 
 Cobrem: contrato de saída, vereditos nos dois sentidos, recusa por oráculo balanceado,
