@@ -71,6 +71,20 @@ def test_evidencia_contraditoria_parity_recusa():
     assert reason == "INCONSISTENT_PARITY_ORACLE"
 
 
+def test_banda_larga_demais_recusa():
+    verdict, reason = core.verdict_from_p0(
+        0.5, 0.565, {"type": "constant", "value": 1}, 30, 1e-9, 1)
+    assert verdict == "REFUSED"
+    assert reason == "BAND_TOO_WIDE"
+
+
+def test_banda_no_limite_recusa():
+    verdict, reason = core.verdict_from_p0(
+        1.0, 0.5, {"type": "constant", "value": 1}, 512, 0.05, 1)
+    assert verdict == "REFUSED"
+    assert reason == "BAND_TOO_WIDE"
+
+
 def test_familia_absurda_recusa_por_shots():
     out = core.evaluate(spec(family=10 ** 9))
     assert out["verdict"] == "REFUSED"
