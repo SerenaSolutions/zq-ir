@@ -60,7 +60,10 @@ recomputável offline; com `pqcrypto` instalado, a camada ML-DSA-44 também é a
 - `1` evidência sustenta a decisão declarada
 - `0` evidência sustenta a negação
 - `REFUSED` com motivo rastreável: `BALANCED_ORACLE`, `INSIDE_NOISE_BAND`,
-  `FAMILY_EXCEEDS_SHOTS`, `DEVICE_DECOHERED`, `NOISE_HAS_MEMORY`
+  `FAMILY_EXCEEDS_SHOTS`, `DEVICE_DECOHERED`, `NOISE_HAS_MEMORY`,
+  `INCONSISTENT_PARITY_ORACLE`
+- Um oráculo `parity` com `bits` todos zero representa `s = 0` e, portanto,
+  a função constante `f(x) = 0`; seu veredito é `0`, não `1`.
 
 **Gate de memória:** quando `memory_gate.enabled` é declarado, o portão mede revival de
 distância de traço (BLP) antes do veredito. Se detectar memória ambiental, recusa com
@@ -84,7 +87,7 @@ Abra a pasta no VS Code e use `Terminal → Run Task` (`Ctrl+Shift+B`). As tasks
 
 ```console
 $ PYTHONPATH=. python3 -m pytest tests/ -q
-12 passed
+13 passed
 ```
 
 Cobrem: contrato de saída, vereditos nos dois sentidos, recusa por oráculo balanceado,
