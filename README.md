@@ -87,7 +87,7 @@ Abra a pasta no VS Code e use `Terminal → Run Task` (`Ctrl+Shift+B`). As tasks
 
 ```console
 $ PYTHONPATH=. python3 -m pytest tests/ -q
-13 passed
+16 passed
 ```
 
 Cobrem: contrato de saída, vereditos nos dois sentidos, recusa por oráculo balanceado,
