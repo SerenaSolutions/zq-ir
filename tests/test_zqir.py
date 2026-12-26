@@ -52,6 +52,25 @@ def test_paridade_todos_zeros_e_constante_zero():
     assert out["p0"] >= 1 - out["band"]
 
 
+def test_paridade_000_e_constante_zero():
+    out = core.evaluate(spec(n=3, oracle={"type": "parity", "bits": "000"}))
+    assert out["verdict"] == "0"
+    assert out["refusal_reason"] is None
+
+
+def test_paridade_001_recusa_balanceado():
+    out = core.evaluate(spec(n=3, oracle={"type": "parity", "bits": "001"}))
+    assert out["verdict"] == "REFUSED"
+    assert out["refusal_reason"] == "BALANCED_ORACLE"
+
+
+def test_evidencia_contraditoria_parity_recusa():
+    verdict, reason = core.verdict_from_p0(
+        1.0, 0.1, {"type": "parity", "bits": "001"}, 512, 0.05, 1)
+    assert verdict == "REFUSED"
+    assert reason == "INCONSISTENT_PARITY_ORACLE"
+
+
 def test_familia_absurda_recusa_por_shots():
     out = core.evaluate(spec(family=10 ** 9))
     assert out["verdict"] == "REFUSED"
