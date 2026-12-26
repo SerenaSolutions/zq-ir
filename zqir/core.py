@@ -164,7 +164,12 @@ def verdict_from_p0(p0, band, oracle, shots, epsilon, family):
         # a banda resultante nao sustenta decisao, entao recusa declarada.
         return "REFUSED", "FAMILY_EXCEEDS_SHOTS"
     if p0 >= 1 - band:
-        return ("1" if oracle.get("value", 1) == 1 else "0"), None
+        if oracle["type"] == "constant":
+            return ("1" if oracle["value"] == 1 else "0"), None
+        if oracle["type"] == "parity" and set(oracle["bits"]) == {"0"}:
+            # s = 0 implica s·x mod 2 = 0 para todo x: constante zero.
+            return "0", None
+        return "REFUSED", "INCONSISTENT_PARITY_ORACLE"
     if p0 <= band:
         return "REFUSED", "BALANCED_ORACLE"
     return "REFUSED", "INSIDE_NOISE_BAND"
