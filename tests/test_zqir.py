@@ -45,6 +45,59 @@ def test_paridade_recusa_com_motivo():
     assert out["p0"] <= out["band"]
 
 
+def test_paridade_todos_zeros_e_constante_zero():
+    out = core.evaluate(spec(oracle={"type": "parity", "bits": "00"}))
+    assert out["verdict"] == "0"
+    assert out["refusal_reason"] is None
+    assert out["p0"] >= 1 - out["band"]
+
+
+def test_paridade_000_e_constante_zero():
+    out = core.evaluate(spec(n=3, oracle={"type": "parity", "bits": "000"}))
+    assert out["verdict"] == "0"
+    assert out["refusal_reason"] is None
+
+
+def test_paridade_001_recusa_balanceado():
+    out = core.evaluate(spec(n=3, oracle={"type": "parity", "bits": "001"}))
+    assert out["verdict"] == "REFUSED"
+    assert out["refusal_reason"] == "BALANCED_ORACLE"
+
+
+def test_evidencia_contraditoria_parity_recusa():
+    verdict, reason = core.verdict_from_p0(
+        1.0, 0.1, {"type": "parity", "bits": "001"}, 512, 0.05, 1)
+    assert verdict == "REFUSED"
+    assert reason == "INCONSISTENT_PARITY_ORACLE"
+
+
+def test_banda_larga_demais_recusa():
+    verdict, reason = core.verdict_from_p0(
+        0.5, 0.565, {"type": "constant", "value": 1}, 30, 1e-9, 1)
+    assert verdict == "REFUSED"
+    assert reason == "BAND_TOO_WIDE"
+
+
+def test_banda_no_limite_recusa():
+    verdict, reason = core.verdict_from_p0(
+        1.0, 0.5, {"type": "constant", "value": 1}, 512, 0.05, 1)
+    assert verdict == "REFUSED"
+    assert reason == "BAND_TOO_WIDE"
+
+
+def test_monotonicidade_recusa_banda_crescente():
+    # Aumentar a banda nunca transforma recusa em veredito positivo:
+    # para p0 fixo, uma vez REFUSED, bandas maiores seguem REFUSED.
+    oracle = {"type": "constant", "value": 1}
+    recusou = False
+    for band in (0.01, 0.05, 0.1, 0.2, 0.3, 0.4, 0.49, 0.5, 0.6, 0.9):
+        verdict, _ = core.verdict_from_p0(0.5, band, oracle, 512, 0.05, 1)
+        if recusou:
+            assert verdict == "REFUSED"
+        recusou = recusou or verdict == "REFUSED"
+    assert recusou
+
+
 def test_familia_absurda_recusa_por_shots():
     out = core.evaluate(spec(family=10 ** 9))
     assert out["verdict"] == "REFUSED"
