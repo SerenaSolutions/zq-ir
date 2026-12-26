@@ -45,6 +45,13 @@ def test_paridade_recusa_com_motivo():
     assert out["p0"] <= out["band"]
 
 
+def test_paridade_todos_zeros_e_constante_zero():
+    out = core.evaluate(spec(oracle={"type": "parity", "bits": "00"}))
+    assert out["verdict"] == "0"
+    assert out["refusal_reason"] is None
+    assert out["p0"] >= 1 - out["band"]
+
+
 def test_familia_absurda_recusa_por_shots():
     out = core.evaluate(spec(family=10 ** 9))
     assert out["verdict"] == "REFUSED"
