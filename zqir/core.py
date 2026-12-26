@@ -163,6 +163,10 @@ def verdict_from_p0(p0, band, oracle, shots, epsilon, family):
         # Com family > shots nao ha amostras para f hipoteses sob Bonferroni:
         # a banda resultante nao sustenta decisao, entao recusa declarada.
         return "REFUSED", "FAMILY_EXCEEDS_SHOTS"
+    if band >= 0.5:
+        # Banda larga demais: os limiares se sobrepoem e nenhuma
+        # evidencia dentro dela sustenta decisao. Recusa declarada.
+        return "REFUSED", "BAND_TOO_WIDE"
     if p0 >= 1 - band:
         if oracle["type"] == "constant":
             return ("1" if oracle["value"] == 1 else "0"), None
