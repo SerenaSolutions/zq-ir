@@ -85,6 +85,19 @@ def test_banda_no_limite_recusa():
     assert reason == "BAND_TOO_WIDE"
 
 
+def test_monotonicidade_recusa_banda_crescente():
+    # Aumentar a banda nunca transforma recusa em veredito positivo:
+    # para p0 fixo, uma vez REFUSED, bandas maiores seguem REFUSED.
+    oracle = {"type": "constant", "value": 1}
+    recusou = False
+    for band in (0.01, 0.05, 0.1, 0.2, 0.3, 0.4, 0.49, 0.5, 0.6, 0.9):
+        verdict, _ = core.verdict_from_p0(0.5, band, oracle, 512, 0.05, 1)
+        if recusou:
+            assert verdict == "REFUSED"
+        recusou = recusou or verdict == "REFUSED"
+    assert recusou
+
+
 def test_familia_absurda_recusa_por_shots():
     out = core.evaluate(spec(family=10 ** 9))
     assert out["verdict"] == "REFUSED"
